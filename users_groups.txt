@@ -1,0 +1,2 @@
+uid=1000(mephi-admin) gid=1000(mephi-admin) groups=1000(mephi-admin),4444(mephi_devs)
+mephi_devs:x:4444:mephi-admin

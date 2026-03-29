@@ -1,0 +1,96 @@
+    1  ip link show
+    2  nmcli connection show
+    3  nmcli con mod enp0s3 ipv4.method manual ipv4.addresses 192.168.1.100/24 ipv4.gateway 192.168.1.1 ipv4.dns 8.8.8.8
+    4  nmcli con up enp0s3 
+    5  ip addr show enp0s3 
+    6  ip route show
+    7  hostnamectl set-hostname mephi-2026.domain.local
+    8  hostnamectl status 
+    9  dnf install -y nginx tcpdump libcap-ng-utils git
+   10  cd /tmp
+   11  dnf download tcpdump --destdir=/tmp
+   12  rpm -h
+   13  rpm --help
+   14  rpm -ivh tcpdump-4.99.6-2.fc43.x86_64.rpm 
+   15  rpm -Uvh tcpdump-4.99.6-2.fc43.x86_64.rpm 
+   16  lsblk
+   17  fdisk /dev/sdb
+   18  lsblk
+   19  mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+   20  mkdir -p /data/mephi-web
+   21  echo "LABEL=MEPHI_DATA /data/mephi-web ext4 defaults 0 0" >> /etc/fstab
+   22  mount /data/mephi-web
+   23  systemctl daemon-reload
+   24  mount /data/mephi-web
+   25  df -h | grep /data
+   26  systemctl start nginx
+   27  systemctl enable nginx
+   28  journalctl -u nginx --since "5 minutes ago" > nginx_recent_logs.txt
+   29  groupadd -h
+   30  groupadd -g 4444 mephi_devs
+   31  usermod -h
+   32  usermod -G mephi_devs -u 44441 mephi-admin 
+   33  usermod -G mephi_devs mephi-admin 
+   34  chown mephi-admin:mephi_devs /data/mephi-web
+   35  chmod 2775 /data/mephi-web
+   36  getenforce
+   37  semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+   38  restorecon -Rv /data/mephi-web
+   39  ls -l /usr/sbin/tcpdump 
+   40  setcap cap_net_raw,cap_net_admin+ep /usr/sbin/tcpdump
+   41  getcap /usr/sbin/tcpdump 
+   42  sudo -u mephi-admin tcpdump --help
+   43  echo "root" > /etc/security/denied_users
+   44  sed -i '/^auth/ i auth required pam_listfile.so item=user sense=deny file=/etc/secyrity/denied_users onerr=succeed' /etc/pam.d/system-auth 
+   45  grep denied_users /etc/pam.d/system-auth 
+   46  cd /etc/nginx
+   47  cat nginx.conf
+   48  cat > conf.d/mephi.conf << EOF
+server {listen 80; server_name localhost 192.168.1.100; root /data/mephi-web; index index.html; location / {try_files \$uri \$uri/ =404;}}
+EOF
+
+   49  cat conf.d/mephi.conf 
+   50  ls conf.d/
+   51  ls
+   52  ls default.d/
+   53  nginx -t
+   54  systemctl restart nginx
+   55  curl http://localhost
+   56  curl http://192.168.1.100
+   57  cat nginx.conf
+   58  cp nginx.conf nginx.conf.bckp
+   59  sed -i 's|/usr/share/nginx/html|data/mephi-web|g' nginx.conf
+   60  curl http://192.168.1.100
+   61  curl http://localhost
+   62  systemctl restart nginx
+   63  curl http://localhost
+   64  curl http://192.168.1.100
+   65  cat nginx.conf
+   66  cp nginx.conf.bckp nginx.conf
+   67  cat nginx.conf
+   68  cat /usr/share/nginx/html/index.html
+   69  cp /data/mephi-web/index.html /usr/share/nginx/html/index.html
+   70  systemctl restart nginx
+   71  curl http://localhost
+   72  curl http://192.168.1.100
+   73  cd /tmp
+   74  ls
+   75  ping -c 4 192.168.1.1 > network_check.txt
+   76  ping -c 4 8.8.8.8 >> network_check.txt
+   77  cat network_check.txt 
+   78  cp /etc/fstab fstab.txt
+   79  ls
+   80  getenforce > selinux_status.txt
+   81  ls -Zd /data/mephi-web > file_contexts.txt
+   82  getcap /usr/sbin/tcpdump > tcpdump_capabilities.txt
+   83  stat /data/mephi-web > permissions.txt
+   84  id mephi_admin > users_groups.txt
+   85  id mephi-admin > users_groups.txt
+   86  getent group mephi_devs >> users_groups.txt 
+   87  echo "curl http://localhost" > curl_output.txt
+   88  curl http://localhost >> curl_output.txt 
+   89  cat curl_output.txt 
+   90  echo "curl http://192.168.1.100" >> curl_output.txt
+   91  curl http://192.168.1.100 >> curl_output.txt 
+   92  curl http://192.168.1.100
+   93  history > project_history.txt
